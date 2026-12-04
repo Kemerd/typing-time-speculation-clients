@@ -1,0 +1,20 @@
+data: {"id": "chatcmpl-5f647dd7d063443480427b7e", "object": "chat.completion.chunk", "created": 1796149249, "model": "basalt", "choices": [{"index": 0, "delta": {"role": "assistant", "content": ""}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-5f647dd7d063443480427b7e", "object": "chat.completion.chunk", "created": 1796149249, "model": "basalt", "choices": [{"index": 0, "delta": {"reasoning_content": "Se"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-5f647dd7d063443480427b7e", "object": "chat.completion.chunk", "created": 1796149249, "model": "basalt", "choices": [{"index": 0, "delta": {"reasoning_content": "venth"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-5f647dd7d063443480427b7e", "object": "chat.completion.chunk", "created": 1796149249, "model": "basalt", "choices": [{"index": 0, "delta": {"reasoning_content": " reasoning"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-5f647dd7d063443480427b7e", "object": "chat.completion.chunk", "created": 1796149249, "model": "basalt", "choices": [{"index": 0, "delta": {"reasoning_content": "."}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-5f647dd7d063443480427b7e", "object": "chat.completion.chunk", "created": 1796149249, "model": "basalt", "choices": [{"index": 0, "delta": {"content": "Answer"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-5f647dd7d063443480427b7e", "object": "chat.completion.chunk", "created": 1796149249, "model": "basalt", "choices": [{"index": 0, "delta": {"content": " seven"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-5f647dd7d063443480427b7e", "object": "chat.completion.chunk", "created": 1796149249, "model": "basalt", "choices": [{"index": 0, "delta": {"content": "."}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-5f647dd7d063443480427b7e", "object": "chat.completion.chunk", "created": 1796149249, "model": "basalt", "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 13595, "completion_tokens": 10, "total_tokens": 13605, "prompt_tokens_details": {"cached_tokens": 0}}}
+
+data: [DONE]
+

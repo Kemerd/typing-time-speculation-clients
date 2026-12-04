@@ -1,0 +1,20 @@
+data: {"id": "chatcmpl-73773c500e55404db0d9c2f0", "object": "chat.completion.chunk", "created": 1796149335, "model": "basalt", "choices": [{"index": 0, "delta": {"role": "assistant", "content": ""}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-73773c500e55404db0d9c2f0", "object": "chat.completion.chunk", "created": 1796149335, "model": "basalt", "choices": [{"index": 0, "delta": {"reasoning_content": "No"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-73773c500e55404db0d9c2f0", "object": "chat.completion.chunk", "created": 1796149335, "model": "basalt", "choices": [{"index": 0, "delta": {"reasoning_content": " tools"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-73773c500e55404db0d9c2f0", "object": "chat.completion.chunk", "created": 1796149335, "model": "basalt", "choices": [{"index": 0, "delta": {"reasoning_content": " this"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-73773c500e55404db0d9c2f0", "object": "chat.completion.chunk", "created": 1796149335, "model": "basalt", "choices": [{"index": 0, "delta": {"reasoning_content": " time"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-73773c500e55404db0d9c2f0", "object": "chat.completion.chunk", "created": 1796149335, "model": "basalt", "choices": [{"index": 0, "delta": {"reasoning_content": "."}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-73773c500e55404db0d9c2f0", "object": "chat.completion.chunk", "created": 1796149335, "model": "basalt", "choices": [{"index": 0, "delta": {"content": "OK"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-73773c500e55404db0d9c2f0", "object": "chat.completion.chunk", "created": 1796149335, "model": "basalt", "choices": [{"index": 0, "delta": {"content": "."}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-73773c500e55404db0d9c2f0", "object": "chat.completion.chunk", "created": 1796149335, "model": "basalt", "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 14154, "completion_tokens": 10, "total_tokens": 14164, "prompt_tokens_details": {"cached_tokens": 0}}}
+
+data: [DONE]
+

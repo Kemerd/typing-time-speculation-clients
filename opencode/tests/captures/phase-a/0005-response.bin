@@ -1,0 +1,20 @@
+data: {"id": "chatcmpl-b8b9cc4c843649218b96a888", "object": "chat.completion.chunk", "created": 1796149203, "model": "basalt", "choices": [{"index": 0, "delta": {"role": "assistant", "content": ""}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-b8b9cc4c843649218b96a888", "object": "chat.completion.chunk", "created": 1796149203, "model": "basalt", "choices": [{"index": 0, "delta": {"reasoning_content": "F"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-b8b9cc4c843649218b96a888", "object": "chat.completion.chunk", "created": 1796149203, "model": "basalt", "choices": [{"index": 0, "delta": {"reasoning_content": "ifth"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-b8b9cc4c843649218b96a888", "object": "chat.completion.chunk", "created": 1796149203, "model": "basalt", "choices": [{"index": 0, "delta": {"reasoning_content": " reasoning"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-b8b9cc4c843649218b96a888", "object": "chat.completion.chunk", "created": 1796149203, "model": "basalt", "choices": [{"index": 0, "delta": {"reasoning_content": "."}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-b8b9cc4c843649218b96a888", "object": "chat.completion.chunk", "created": 1796149203, "model": "basalt", "choices": [{"index": 0, "delta": {"content": "Answer"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-b8b9cc4c843649218b96a888", "object": "chat.completion.chunk", "created": 1796149203, "model": "basalt", "choices": [{"index": 0, "delta": {"content": " five"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-b8b9cc4c843649218b96a888", "object": "chat.completion.chunk", "created": 1796149203, "model": "basalt", "choices": [{"index": 0, "delta": {"content": "."}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-b8b9cc4c843649218b96a888", "object": "chat.completion.chunk", "created": 1796149203, "model": "basalt", "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 13714, "completion_tokens": 10, "total_tokens": 13724, "prompt_tokens_details": {"cached_tokens": 0}}}
+
+data: [DONE]
+

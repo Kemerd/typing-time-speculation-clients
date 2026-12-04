@@ -1,0 +1,33 @@
+{
+  "n": 3,
+  "status": 200,
+  "headers": [
+    [
+      "Server",
+      "BaseHTTP/0.6 Python/3.10.11"
+    ],
+    [
+      "Date",
+      "Tue, 01 Dec 2026 18:22:15 GMT"
+    ],
+    [
+      "Content-Type",
+      "text/event-stream"
+    ],
+    [
+      "Cache-Control",
+      "no-cache"
+    ],
+    [
+      "X-Accel-Buffering",
+      "no"
+    ],
+    [
+      "X-Request-Id",
+      "chatcmpl-73773c500e55404db0d9c2f0"
+    ]
+  ],
+  "bytes": 2062,
+  "first_byte_s": 0.017467260360717773,
+  "total_s": 0.01848888397216797
+}

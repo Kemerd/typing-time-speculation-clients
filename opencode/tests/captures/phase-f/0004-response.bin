@@ -1,0 +1,30 @@
+data: {"id": "chatcmpl-6193c9f034e94c0ba747b51a", "object": "chat.completion.chunk", "created": 1796153042, "model": "basalt", "choices": [{"index": 0, "delta": {"role": "assistant", "content": ""}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-6193c9f034e94c0ba747b51a", "object": "chat.completion.chunk", "created": 1796153042, "model": "basalt", "choices": [{"index": 0, "delta": {"reasoning_content": "Reading"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-6193c9f034e94c0ba747b51a", "object": "chat.completion.chunk", "created": 1796153042, "model": "basalt", "choices": [{"index": 0, "delta": {"reasoning_content": " the"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-6193c9f034e94c0ba747b51a", "object": "chat.completion.chunk", "created": 1796153042, "model": "basalt", "choices": [{"index": 0, "delta": {"reasoning_content": " request"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-6193c9f034e94c0ba747b51a", "object": "chat.completion.chunk", "created": 1796153042, "model": "basalt", "choices": [{"index": 0, "delta": {"reasoning_content": "."}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-6193c9f034e94c0ba747b51a", "object": "chat.completion.chunk", "created": 1796153042, "model": "basalt", "choices": [{"index": 0, "delta": {"content": "Not"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-6193c9f034e94c0ba747b51a", "object": "chat.completion.chunk", "created": 1796153042, "model": "basalt", "choices": [{"index": 0, "delta": {"content": "ed"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-6193c9f034e94c0ba747b51a", "object": "chat.completion.chunk", "created": 1796153042, "model": "basalt", "choices": [{"index": 0, "delta": {"content": ","}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-6193c9f034e94c0ba747b51a", "object": "chat.completion.chunk", "created": 1796153042, "model": "basalt", "choices": [{"index": 0, "delta": {"content": " here"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-6193c9f034e94c0ba747b51a", "object": "chat.completion.chunk", "created": 1796153042, "model": "basalt", "choices": [{"index": 0, "delta": {"content": " is"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-6193c9f034e94c0ba747b51a", "object": "chat.completion.chunk", "created": 1796153042, "model": "basalt", "choices": [{"index": 0, "delta": {"content": " my"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-6193c9f034e94c0ba747b51a", "object": "chat.completion.chunk", "created": 1796153042, "model": "basalt", "choices": [{"index": 0, "delta": {"content": " answer"}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-6193c9f034e94c0ba747b51a", "object": "chat.completion.chunk", "created": 1796153042, "model": "basalt", "choices": [{"index": 0, "delta": {"content": "."}, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-6193c9f034e94c0ba747b51a", "object": "chat.completion.chunk", "created": 1796153042, "model": "basalt", "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 14130, "completion_tokens": 15, "total_tokens": 14145, "prompt_tokens_details": {"cached_tokens": 0}}}
+
+data: [DONE]
+
