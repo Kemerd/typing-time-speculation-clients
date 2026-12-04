@@ -1,0 +1,18 @@
+{
+  "name": "typing-time",
+  "version": "0.1.0",
+  "description": "Sends the prompt you are typing to the typing-time sidecar, so a local Basalt server has read it before you press Enter.",
+  "userConfig": {
+    "sidecar": {
+      "type": "string",
+      "title": "Sidecar address",
+      "description": "Where messages_sidecar.py listens.",
+      "default": "http://127.0.0.1:8082"
+    }
+  },
+  "author": {
+    "name": "Donald Everett Hinton III"
+  },
+  "repository": "https://github.com/Kemerd/typing-time-speculation-clients",
+  "license": "MIT"
+}

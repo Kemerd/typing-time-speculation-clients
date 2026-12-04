@@ -14,8 +14,23 @@ The engine side and the measurements live elsewhere:
 | Client | Folder | What it does | Status |
 |---|---|---|---|
 | [opencode](https://opencode.ai) 1.19.5 | [`opencode/`](opencode/README.md) | A TUI plugin that watches the prompt and a sidecar proxy that turns each draft into the request opencode will send. Optional: project naming for the expert index, and Prediction++ (the reply rehearsed ahead as a fork). | Tested against scripted servers and Basalt's mock engine. See its README for what has and has not run on a GPU. |
+| [Claude Code](https://code.claude.com) 2.1.333+ | [`claude-code/`](claude-code/README.md) | A mod that posts the prompt box on every edit and a sidecar proxy for the Anthropic Messages API. Same options as opencode's: project naming and Prediction++. | Tested against scripted servers and with real Claude Code traffic against a stand-in server. Not run on a GPU. See its README. |
 
 That is the whole list. A client for your editor or chat front end belongs here: open a pull request.
+
+## Where a client cannot be built yet
+
+A client needs one thing from its host: the message while it is being typed. Checked in December 2026,
+against each project's documentation and source:
+
+| Tool | Sees the draft before Enter? | What it would take |
+|---|---|---|
+| Codex CLI, Gemini CLI, Goose, Crush | No. The earliest hook fires at submit. | An upstream patch that raises an event on input. |
+| Cline, Zed's agent panel | No. Zed already raises an edit event internally. | An upstream patch that exposes it. |
+| aider, Continue, Roo Code | No, and the projects are stalled, read-only or archived. | A fork. |
+| Open WebUI, LibreChat, AnythingLLM, llama.cpp's UI | No plugin hook; the message box is reachable from a browser script. | A userscript and a generic chat sidecar. Not written. |
+| SillyTavern | No typing event, but its extensions run in the page and can watch the box. | An extension. Not written. |
+| OpenRouter | Not a client. | Nothing: it is a hosted gateway, and read-ahead needs a Basalt server at the other end. |
 
 ## Writing a client
 
