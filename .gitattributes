@@ -1,0 +1,2 @@
+# captured traffic is replayed byte for byte: no line-ending conversion
+opencode/tests/captures/** -text
