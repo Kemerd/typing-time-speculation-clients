@@ -704,6 +704,53 @@ class AheadEngine:
         self.worker = threading.Thread(target=self._work, name="ahead-worker", daemon=True)
         self.worker.start()
 
+    # -- the wire dialect ------------------------------------------------------
+    #
+    # Everything that ties the logic to one API and one client's habits. A
+    # sidecar for another client subclasses the engine and replaces these,
+    # together with _build (the request predicted next) and _learn_reminders.
+
+    ahead_path = AHEAD_PATH                 # where a draft is read ahead
+    chat_path = CHAT_PATH                   # where a rehearsal goes, as the request it rehearses will
+
+    def new_assembler(self):
+        """A reader for one answer's event stream: feed(bytes), message(), and .finish, .error, .content,
+        .reasoning and .calls as ReplyAssembler has them."""
+        return ReplyAssembler()
+
+    def parse(self, method: str, path: str, body: bytes) -> dict | None:
+        """A proxied request's body when it is one a conversation is made of; None for any other request."""
+        return parsed_chat(method, path, body)
+
+    def session_id(self, headers) -> str | None:
+        """The session a request belongs to, or None."""
+        return session_of(headers)
+
+    def kind_of(self, parsed: dict, headers) -> str | None:
+        """None for a conversation request, "other" for one that rewrites the session's history, any other name for a
+        side request that leaves the history alone."""
+        return side_kind(parsed)
+
+    def workdir(self, parsed: dict) -> str | None:
+        """The working directory a request names, or None."""
+        return workdir_of(parsed)
+
+    def is_child(self, headers) -> bool:
+        """True for a subagent's request."""
+        return is_child_request(headers)
+
+    def starts_turn(self, msgs: list) -> bool:
+        """True for a request the user's own message opens; False for a tool round trip inside a turn."""
+        return bool(msgs) and isinstance(msgs[-1], dict) and msgs[-1].get("role") == "user"
+
+    def rehearsal_of(self, body: dict) -> dict:
+        """The request `body` as a rehearsal: a fork with its token cap lowered."""
+        return rehearsal_body(body, self.rehearse_cap)
+
+    def compare(self, pred: dict, draft: str, real: dict) -> dict | None:
+        """Where a real request departs from the body a draft predicted; None when it extends it."""
+        return compare_prediction(pred, draft, real)
+
     # -- bookkeeping ---------------------------------------------------------
 
     def _session(self, sid: str) -> SessionState:
@@ -861,14 +908,14 @@ class AheadEngine:
         another kind of work, and filing its routing under the project would
         blur what the project's replies route to.
         """
-        if not self.names_projects or parsed is None or side_kind(parsed) is not None:
+        if not self.names_projects or parsed is None or self.kind_of(parsed, headers) is not None:
             return None
         if headers is None or headers.get(PROJECT_HEADER):
             return None                               # the client names its own project
         # The request's own system prompt first; a session the TUI reported a directory for otherwise.
-        cwd = workdir_of(parsed)
+        cwd = self.workdir(parsed)
         if not cwd:
-            sid = session_of(headers)
+            sid = self.session_id(headers)
             with self.cond:
                 state = self.sessions.get(sid) if sid is not None else None
                 cwd = state.cwd if state is not None else None
@@ -881,13 +928,13 @@ class AheadEngine:
         `parsed` is the body when the caller has parsed it already (parsed_chat).
         """
         if parsed is None:
-            parsed = parsed_chat(method, path, body)
+            parsed = self.parse(method, path, body)
         if parsed is None:
             return None
         # The engine has one slot: a rehearsal still running would make this request wait for it.
         with self.cond:
             self._cut_rehearsal("request")
-        sid = session_of(headers)
+        sid = self.session_id(headers)
         if sid is None:
             return None
         # Log lines are built under the lock and queued after it is released.
@@ -895,7 +942,7 @@ class AheadEngine:
         tap = None
         with self.cond:
             state = self._session(sid)
-            kind = side_kind(parsed)
+            kind = self.kind_of(parsed, headers)
             if kind is not None:
                 self._bump(state, "requests_side")
                 if kind == "other":
@@ -916,7 +963,7 @@ class AheadEngine:
         # A request that ends with a user message starts a new turn: the user has sent what
         # they were typing, so a draft still waiting or held is out of date.
         msgs = parsed["messages"]
-        if msgs and isinstance(msgs[-1], dict) and msgs[-1].get("role") == "user":
+        if self.starts_turn(msgs):
             if state.body is not None:
                 self._learn_reminders(state.body["messages"], msgs)
             dropped = (self.pending.pop(sid, None) is not None) + (state.held is not None)
@@ -935,10 +982,10 @@ class AheadEngine:
         state.finish = None
         state.last_sent = None
         state.rehearsed = None                    # the next message typed is rehearsed from its first draft
-        cwd = workdir_of(parsed)
+        cwd = self.workdir(parsed)
         if cwd:
             state.cwd = cwd
-        return ReplyTap(self, state, parsed, headers.get("Authorization"), cwd, is_child_request(headers))
+        return ReplyTap(self, state, parsed, headers.get("Authorization"), cwd, self.is_child(headers))
 
     def _reset_history(self, state: SessionState, events: list) -> None:
         """A side request that rewrites the session's history (a compaction): drop everything built on it (lock held).
@@ -992,7 +1039,7 @@ class AheadEngine:
         once the lock is released. The fields never include the excerpt.
         """
         pred, draft = state.predicted
-        mismatch = compare_prediction(pred, draft, real)
+        mismatch = self.compare(pred, draft, real)
         self._bump(state, "predictions_checked")
         if mismatch is None:
             self._bump(state, "predictions_prefix")
@@ -1159,7 +1206,7 @@ class AheadEngine:
                 if raw is None:
                     continue
                 # -- the read ahead of the draft --
-                status, answer = self._post(state.id, raw, job["auth"], project=job["project"])
+                status, answer = self._post(state.id, raw, job["auth"], self.ahead_path, job["project"])
                 read = answer.get("read_tokens") if isinstance(answer.get("read_tokens"), int) else 0
                 ms = answer.get("ms") if isinstance(answer.get("ms"), (int, float)) else 0.0
                 with self.cond:
@@ -1244,11 +1291,11 @@ class AheadEngine:
         routed) is the point. Only its finish reason and the number of tool
         calls reach the log.
         """
-        raw = stringify(rehearsal_body(job["body"], self.rehearse_cap))
+        raw = stringify(self.rehearsal_of(job["body"]))
         # The wake pair: `woken` becomes readable when another thread stops the run.
         woken, wake = socket.socketpair()
         run = {"state": state, "wake": wake, "decoding": False, "cut": None}
-        asm = ReplyAssembler()
+        asm = self.new_assembler()
         status, detail = "error", ""
         started = time.monotonic()
         try:
@@ -1293,7 +1340,7 @@ class AheadEngine:
         it. May raise OSError, ValueError or IndexError (a broken answer).
         """
         up = self.upstream
-        lines = [f"POST {up.base_path}{CHAT_PATH} HTTP/1.0", f"Host: {up.netloc}", "Accept: text/event-stream",
+        lines = [f"POST {up.base_path}{self.chat_path} HTTP/1.0", f"Host: {up.netloc}", "Accept: text/event-stream",
                  f"Content-Length: {len(raw)}"] + [f"{name}: {value}" for name, value in headers.items()]
         head = ("\r\n".join(lines) + "\r\n\r\n").encode("latin-1")
         sock = socket.create_connection((up.host, up.port), timeout=up.connect_timeout)
@@ -1426,7 +1473,7 @@ class ReplyTap:
         ctype = (headers.get("Content-Type") or "").lower()
         encoded = (headers.get("Content-Encoding") or "identity").lower() != "identity"
         if status == 200 and "text/event-stream" in ctype and not encoded:
-            self.asm = ReplyAssembler()
+            self.asm = self.engine.new_assembler()
 
     def feed(self, data: bytes) -> None:
         if self.asm is not None:
@@ -1743,13 +1790,15 @@ class Sidecar:
 
     def __init__(self, listen: tuple[str, int], upstream: str, ahead: bool = True, log: Log | None = None,
                  ahead_timeout: float = 60.0, expert_index: bool = False, rehearse: bool = False,
-                 rehearse_max_tokens: int = REHEARSE_MAX_TOKENS):
+                 rehearse_max_tokens: int = REHEARSE_MAX_TOKENS, engine_cls=None):
         self.log = log or Log()
         self.upstream = Upstream(upstream)
         # Bind first: a busy port fails here, before the worker thread exists.
         self.httpd = Server(listen, Handler)
         self.httpd.sidecar = self
-        self.engine = (AheadEngine(self.upstream, self.log, ahead_timeout, expert_index, rehearse, rehearse_max_tokens)
+        # The engine class decides the client and the API: opencode's unless another sidecar names its own.
+        self.engine = ((engine_cls or AheadEngine)(self.upstream, self.log, ahead_timeout, expert_index, rehearse,
+                                                   rehearse_max_tokens)
                        if ahead else None)
         self.drafts_ignored = 0                      # drafts received with the ahead logic off
         self.lock = threading.Lock()
@@ -1778,7 +1827,7 @@ class Sidecar:
         """
         if self.engine is None or not self.engine.names_projects:
             return None, None
-        parsed = parsed_chat(method, path, body)
+        parsed = self.engine.parse(method, path, body)
         return parsed, self.engine.project_of(headers, parsed)
 
     def on_request(self, method, path, headers, body, parsed=None):
@@ -1844,11 +1893,12 @@ def parse_listen(text: str) -> tuple[str, int]:
     return host.strip("[]"), int(port)
 
 
-def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Transparent proxy for opencode that reads unfinished drafts ahead "
-                                             "into Basalt (POST /v1/ahead/prefill).")
-    ap.add_argument("--listen", type=parse_listen, default=("127.0.0.1", 8081), metavar="HOST:PORT",
-                    help="where opencode connects (default 127.0.0.1:8081)")
+def main(argv: list[str] | None = None, engine_cls=None, client: str = "opencode", port: int = 8081) -> int:
+    """The command line. Another client's sidecar calls this with its engine class, its name and its default port."""
+    ap = argparse.ArgumentParser(description=f"Transparent proxy for {client} that reads unfinished drafts ahead "
+                                             "into Basalt.")
+    ap.add_argument("--listen", type=parse_listen, default=("127.0.0.1", port), metavar="HOST:PORT",
+                    help=f"where {client} connects (default 127.0.0.1:{port})")
     ap.add_argument("--upstream", default="http://127.0.0.1:8080", metavar="URL",
                     help="the Basalt server (default http://127.0.0.1:8080)")
     ap.add_argument("--log", metavar="FILE", help="also append the log lines to FILE (UTF-8)")
@@ -1876,7 +1926,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         sidecar = Sidecar(args.listen, args.upstream, ahead=not args.no_ahead, log=log,
                           ahead_timeout=args.ahead_timeout, expert_index=args.expert_index, rehearse=args.rehearse,
-                          rehearse_max_tokens=args.rehearse_max_tokens)
+                          rehearse_max_tokens=args.rehearse_max_tokens, engine_cls=engine_cls)
     except (OSError, ValueError) as exc:
         sys.stderr.write(f"ahead_sidecar: {exc}\n")
         return 2
